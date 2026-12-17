@@ -1,0 +1,35 @@
+Questions for the owner (US car exports website)
+Each one can be answered in a line. "Not sure yet" is a fine answer.
+
+ABOUT THE BUSINESS
+1. What name should appear at the top of the site for now? (your name, a working name, or the domain)
+2. Where are you based: which US state/city, or Israel?
+3. Where do you buy the cars? (dealer auctions like Manheim/ADESA, Copart/IAAI, dealerships, private sellers)
+4. Do you have a US dealer license or auction access in your own name?
+5. Do you only work with Israeli dealers, or also private buyers or other countries?
+6. Which cars do you supply? (new/used, brands, EVs, year range, price range)
+
+HOW IT WORKS (this becomes the "how it works" section)
+7. What happens step by step from a dealer's first message to the car arriving in Israel?
+8. Which steps do you handle yourself, and which go to partners? (inspection, purchase, inland transport, shipping, customs clearance in Israel)
+9. How long does it usually take from order to the car being in Israel?
+10. How do you charge? (fixed fee, commission, per car) Should the site say it, or "price on request"?
+
+THE INQUIRY FORM
+11. What do you need to know from a dealer to give a quote? (car, quantity, budget, timeline, anything else)
+12. Where should new inquiries go? (email address, and/or a WhatsApp alert to which number)
+13. Should the site also show a WhatsApp button or phone number, or only the form?
+14. How fast do you answer a new inquiry? Can the site promise it (e.g. "within one business day")?
+
+TRUST AND CLAIMS (only what you confirm goes on the site)
+15. Numbers you are happy to publish: years doing this, cars shipped, dealers you work with?
+16. Can we name or quote any dealers you work with?
+17. Do you have real photos (cars you bought, loading, containers, arrival in Israel)? Plates and VINs will be blurred.
+
+LEGAL AND ACCOUNTS
+18. Is the business registered? (US LLC, Israeli company or osek) Which name should appear in the privacy policy?
+19. Domain: uscarexports.com is free (about $11 a year). OK to use it? (uscarexport.com without the "s" is for sale for $1,999, usautoexports.com for $1,488)
+20. Which email address should own the domain, the Cloudflare account and the GitHub account? It should be an address you will keep.
+
+LOOK AND FEEL
+21. Any websites you like the look of (car or not)? Any colors you want or want to avoid?

@@ -1,0 +1,308 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import { LIMITS, PHONE_PATTERN, TIMELINE_OPTIONS } from "../../utils/inquiry";
+import { toParagraphs } from "../../utils/text";
+
+type InquiryBlock = Extract<PageContentBlock, { _type: "marketing_inquiry" }>;
+type Props = BlockComponentProps<InquiryBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, headline, subheadline } = value;
+const submitLabel = value.submit_label || "שליחת הפנייה";
+const anchor = anchor_id || "inquiry";
+
+// The endpoint redirects back with ?sent=1 or ?error=<reason>.
+const sent = Astro.url.searchParams.get("sent") === "1";
+const error = Astro.url.searchParams.get("error");
+const errorMessage =
+	error === "invalid"
+		? "חלק מהשדות חסרים או לא תקינים. בדקו אותם ונסו שוב."
+		: error === "unavailable"
+			? "שליחת הטופס עדיין לא פעילה באתר הזה."
+			: error
+				? "משהו השתבש בשליחה. נסו שוב בעוד כמה דקות."
+				: null;
+---
+
+<section id={anchor} class="container section inquiry">
+	<header class="section-header section-header--center">
+		<h2 class="section-headline">{headline}</h2>
+		{toParagraphs(subheadline).map((paragraph) => <p class="section-subheadline">{paragraph}</p>)}
+	</header>
+
+	<div class="card inquiry__card">
+		{
+			sent ? (
+				<div class="inquiry__status inquiry__status--sent" role="status" tabindex="-1" data-focus>
+					<p class="inquiry__status-title">הפנייה נשלחה.</p>
+					<p>קיבלנו את הפרטים ונחזור אליכם.</p>
+				</div>
+			) : (
+				<form
+					class="inquiry__form"
+					method="post"
+					action="/api/inquiry"
+					aria-labelledby={`${anchor}-title`}
+					data-inquiry-form
+				>
+					<h3 id={`${anchor}-title`} class="visually-hidden">
+						{headline}
+					</h3>
+					{errorMessage && (
+						<p class="inquiry__status inquiry__status--error" role="alert" tabindex="-1" data-focus>
+							{errorMessage}
+						</p>
+					)}
+					<p class="inquiry__hint">
+						שדות עם <span class="inquiry__required" aria-hidden="true">*</span> הם שדות חובה.
+					</p>
+
+					<div class="inquiry__grid">
+						<div class="field">
+							<label for="dealer_name">
+								שם הסוכנות או העסק <span class="inquiry__required" aria-hidden="true">*</span>
+							</label>
+							<input id="dealer_name" name="dealer_name" required maxlength={LIMITS.dealer_name} autocomplete="organization" />
+						</div>
+						<div class="field">
+							<label for="contact_name">
+								שם איש הקשר <span class="inquiry__required" aria-hidden="true">*</span>
+							</label>
+							<input id="contact_name" name="contact_name" required maxlength={LIMITS.contact_name} autocomplete="name" />
+						</div>
+						<div class="field">
+							<label for="phone">
+								טלפון <span class="inquiry__required" aria-hidden="true">*</span>
+							</label>
+							<input
+								id="phone"
+								name="phone"
+								type="tel"
+								dir="ltr"
+								required
+								inputmode="tel"
+								pattern={PHONE_PATTERN}
+								maxlength={LIMITS.phone}
+								autocomplete="tel"
+								data-pattern-message="מספר הטלפון לא תקין. לדוגמה: 050-1234567"
+							/>
+						</div>
+						<div class="field">
+							<label for="email">אימייל</label>
+							<input id="email" name="email" type="email" dir="ltr" maxlength={LIMITS.email} autocomplete="email" />
+						</div>
+						<div class="field field--wide">
+							<label for="vehicles">
+								אילו רכבים אתם מחפשים? <span class="inquiry__required" aria-hidden="true">*</span>
+							</label>
+							<input
+								id="vehicles"
+								name="vehicles"
+								required
+								maxlength={LIMITS.vehicles}
+								aria-describedby="vehicles-hint"
+							/>
+							<p id="vehicles-hint" class="field__hint">יצרן, דגם וטווח שנים. לדוגמה: טויוטה RAV4, 2021–2023</p>
+						</div>
+						<div class="field">
+							<label for="quantity">כמה רכבים?</label>
+							<input id="quantity" name="quantity" type="number" min="1" max="999" step="1" inputmode="numeric" />
+						</div>
+						<div class="field">
+							<label for="budget">תקציב משוער לרכב</label>
+							<input id="budget" name="budget" maxlength={LIMITS.budget} />
+						</div>
+						<div class="field field--wide">
+							<label for="timeline">מתי אתם צריכים את הרכבים?</label>
+							<select id="timeline" name="timeline">
+								<option value="">בחרו</option>
+								{TIMELINE_OPTIONS.map((option) => (
+									<option value={option.value}>{option.label}</option>
+								))}
+							</select>
+						</div>
+						<div class="field field--wide">
+							<label for="message">הערות</label>
+							<textarea id="message" name="message" rows="4" maxlength={LIMITS.message} />
+						</div>
+					</div>
+
+					<input class="visually-hidden" aria-hidden="true" tabindex="-1" autocomplete="off" name="company_website" />
+
+					<div class="inquiry__actions">
+						<button type="submit" class="btn btn-primary btn-lg">
+							{submitLabel}
+						</button>
+					</div>
+				</form>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	// Hebrew validation messages: the browser's own follow its UI language.
+	const messages = {
+		valueMissing: "שדה חובה",
+		typeMismatch: "כתובת האימייל לא תקינה",
+		rangeUnderflow: "המספר המינימלי הוא 1",
+		rangeOverflow: "המספר המקסימלי הוא 999",
+		stepMismatch: "יש להזין מספר שלם",
+		badInput: "יש להזין מספר",
+		tooLong: "הטקסט ארוך מדי",
+	} as const;
+
+	for (const form of document.querySelectorAll<HTMLFormElement>("[data-inquiry-form]")) {
+		const fields = Array.from(
+			form.querySelectorAll("input:not([name=company_website]), textarea, select"),
+		) as (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)[];
+		for (const field of fields) {
+			const describe = () => {
+				field.setCustomValidity("");
+				const { validity } = field;
+				if (validity.valid) return;
+				const key = (Object.keys(messages) as (keyof typeof messages)[]).find((k) => validity[k]);
+				const message = validity.patternMismatch
+					? (field.dataset.patternMessage ?? "הערך לא תקין")
+					: key
+						? messages[key]
+						: "הערך לא תקין";
+				field.setCustomValidity(message);
+			};
+			field.addEventListener("invalid", describe);
+			field.addEventListener("input", () => field.setCustomValidity(""));
+		}
+	}
+
+	// After a redirect back, move focus to the status message so it is announced.
+	// Wait for load: the browser's own scroll to #inquiry runs after module
+	// scripts and would otherwise leave focus on the body.
+	const status = document.querySelector<HTMLElement>(".inquiry [data-focus]");
+	if (status) {
+		const focusStatus = () => requestAnimationFrame(() => status.focus());
+		if (document.readyState === "complete") focusStatus();
+		else window.addEventListener("load", focusStatus, { once: true });
+	}
+</script>
+
+<style>
+	.inquiry__card {
+		max-width: 760px;
+		margin-inline: auto;
+		padding: clamp(24px, 4vw, 48px);
+	}
+
+	.inquiry__hint {
+		font-size: var(--font-size-sm);
+		color: var(--color-text-secondary);
+	}
+
+	.inquiry__required {
+		color: var(--color-danger);
+	}
+
+	.inquiry__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px 16px;
+		margin-block-start: 20px;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	.field--wide {
+		grid-column: 1 / -1;
+	}
+
+	.field label {
+		font-size: var(--font-size-sm);
+		font-weight: 500;
+		color: var(--color-text);
+	}
+
+	.field input,
+	.field select,
+	.field textarea {
+		width: 100%;
+		min-height: 48px;
+		padding: 10px 14px;
+		font: inherit;
+		font-size: var(--font-size-base);
+		color: var(--color-text);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+	}
+
+	.field input[dir="ltr"] {
+		text-align: end;
+	}
+
+	.field textarea {
+		resize: vertical;
+		line-height: var(--leading-normal);
+	}
+
+	.field :is(input, select, textarea):focus-visible {
+		outline: none;
+		border-color: var(--color-brand);
+		box-shadow: 0 0 0 3px var(--color-brand-ring);
+	}
+
+	.field :is(input, select, textarea):user-invalid {
+		border-color: var(--color-danger);
+	}
+
+	.field__hint {
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	.inquiry__actions {
+		margin-block-start: 28px;
+	}
+
+	.inquiry__actions .btn {
+		min-height: 48px;
+	}
+
+	.inquiry__status {
+		padding: 16px 20px;
+		border-radius: var(--radius-sm);
+		outline: none;
+	}
+
+	.inquiry__status--error {
+		margin-block-end: 16px;
+		color: var(--color-danger);
+		border: 1px solid currentColor;
+	}
+
+	.inquiry__status--sent {
+		text-align: center;
+	}
+
+	.inquiry__status-title {
+		font-size: var(--font-size-xl);
+		font-weight: 600;
+		margin-block-end: 4px;
+	}
+
+	@media (max-width: 640px) {
+		.inquiry__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.inquiry__actions .btn {
+			width: 100%;
+			justify-content: center;
+		}
+	}
+</style>

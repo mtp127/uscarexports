@@ -153,7 +153,19 @@ export interface PageContentMarketingTextV1Block {
 
 export type PageContentMarketingTextBlock = PageContentMarketingTextV1Block;
 
-export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock;
+export interface PageContentMarketingInquiryV1Block {
+  _type: "marketing_inquiry";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "submit_label"?: string | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingInquiryBlock = PageContentMarketingInquiryV1Block;
+
+export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingInquiryBlock;
 
 export interface Page {
   id: string;
