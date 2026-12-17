@@ -14,34 +14,36 @@ const hasIntro = Boolean(headline || subheadline);
 
 <section
 	id={anchor_id || undefined}
-	class:list={["container", "section", "faq", { "faq--with-intro": hasIntro }]}
+	class="band"
 >
-	{
-		hasIntro && (
-			<div class="faq__intro">
-				{headline && <h2 class="section-headline">{headline}</h2>}
-				{subheadline && <p class="faq__subheadline">{subheadline}</p>}
-			</div>
-		)
-	}
-	<div class="faq__list">
+	<div class:list={["container", "faq", { "faq--with-intro": hasIntro }]}>
 		{
-			items.map((item) => (
-				<details class="card faq__item" name={`faq-${blockKey}`}>
-					<summary class="faq__question">
-						<span>{item.question}</span>
-						<span class="faq__icon" aria-hidden="true">
-							<Icon name="ph:plus" />
-						</span>
-					</summary>
-					<div class="faq__answer">
-						{toParagraphs(item.answer).map((paragraph) => (
-							<p>{paragraph}</p>
-						))}
-					</div>
-				</details>
-			))
+			hasIntro && (
+				<div class="faq__intro">
+					{headline && <h2 class="section-headline">{headline}</h2>}
+					{subheadline && <p class="faq__subheadline">{subheadline}</p>}
+				</div>
+			)
 		}
+		<div class="faq__list">
+			{
+				items.map((item) => (
+					<details class="faq__item" name={`faq-${blockKey}`}>
+						<summary class="faq__question">
+							<span>{item.question}</span>
+							<span class="faq__icon" aria-hidden="true">
+								<Icon name="ph:plus" />
+							</span>
+						</summary>
+						<div class="faq__answer">
+							{toParagraphs(item.answer).map((paragraph) => (
+								<p>{paragraph}</p>
+							))}
+						</div>
+					</details>
+				))
+			}
+		</div>
 	</div>
 </section>
 
@@ -49,16 +51,16 @@ const hasIntro = Boolean(headline || subheadline);
 	.faq {
 		display: grid;
 		align-items: start;
-		gap: clamp(40px, 8vw, 112px);
+		gap: clamp(32px, 5vw, 64px);
 	}
 
 	.faq--with-intro {
-		grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
 	.faq__intro {
 		position: sticky;
-		inset-block-start: 104px;
+		inset-block-start: calc(var(--header-height) + 32px);
 	}
 
 	.faq__subheadline {
@@ -68,32 +70,35 @@ const hasIntro = Boolean(headline || subheadline);
 	}
 
 	.section-headline + .faq__subheadline {
-		margin-block-start: 20px;
+		margin-block-start: 12px;
 	}
 
 	.faq__list {
 		display: grid;
-		gap: 10px;
+		gap: 12px;
 	}
 
 	.faq__item {
-		border-radius: var(--radius-lg);
+		border-radius: 10px;
+		background: var(--color-surface);
+		box-shadow: inset 0 0 0 1px var(--color-border);
 	}
 
 	.faq__item[open] {
-		box-shadow: var(--shadow-card-hover);
+		box-shadow: inset 0 0 0 1px var(--color-border-strong);
 	}
 
 	.faq__question {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
-		padding-block: 18px;
-		padding-inline: 24px 18px;
+		gap: 16px;
+		min-height: 56px;
+		padding-block: 12px;
+		padding-inline: 20px 14px;
 		border-radius: inherit;
-		font-size: 16.5px;
-		font-weight: 500;
+		font-size: var(--font-size-base);
+		font-weight: 600;
 		list-style: none;
 		cursor: pointer;
 	}
@@ -110,8 +115,8 @@ const hasIntro = Boolean(headline || subheadline);
 		height: 32px;
 		border-radius: 50%;
 		background: var(--color-sunken);
-		color: var(--color-text-secondary);
-		font-size: 15px;
+		color: var(--color-brand);
+		font-size: 16px;
 	}
 
 	.faq__item[open] .faq__icon {
@@ -120,8 +125,8 @@ const hasIntro = Boolean(headline || subheadline);
 
 	.faq__answer {
 		max-width: 62ch;
-		padding-inline: 24px;
-		padding-block-end: 24px;
+		padding-inline: 20px;
+		padding-block-end: 20px;
 		color: var(--color-text-secondary);
 		text-wrap: pretty;
 	}

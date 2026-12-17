@@ -1,108 +1,89 @@
 /*
-  tokens.css -- the design tokens for this template. These are the
-  defaults; to customize the site, override any variable in
-  src/styles/theme.css rather than editing this file. Declarations in
-  theme.css are unlayered, so they always beat these @layer base
-  defaults -- no specificity tricks needed.
+  tokens.css -- the structural design tokens: type scale, spacing,
+  layout, radii, motion and shadows, plus neutral color defaults. The
+  site's palette (direction A, "navy trust") is set in
+  src/styles/theme.css; declarations there are unlayered, so they
+  always beat these @layer base defaults.
 
-  Colors use light-dark(): the first value applies in light mode, the
-  second in dark mode. Overriding a color with a plain value changes
-  both modes at once; use light-dark(<light>, <dark>) in an override to
-  keep them distinct.
+  Light mode only. There is no dark palette and no theme switcher:
+  never reintroduce light-dark(), color-scheme: dark or :root.dark
+  rules (DESIGN.md › Negative rules).
 
-  The palette is warm off-white and ink. Ink is the brand: --color-brand
-  follows --color-text and fills the primary buttons. The amber
-  --color-accent is for small marks only, such as the featured
-  testimonial's quote mark. Large rounded panels ("sheets") give the
-  page its structure: the sunken features panel is lit by
-  --glow-daylight and the dark --color-night panels by --glow-dusk. Set
-  a glow to none for a flat panel.
-
-  --font-body (Inter) and --font-display (Instrument Serif, for
-  headlines) are defined by the font pipeline in astro.config.mjs, not
-  here. To swap a loaded webfont, edit its fonts entry there. To use a
-  system font, or a different face for card titles and small headings,
-  override --font-body / --font-heading in theme.css.
+  --font-body (IBM Plex Sans Hebrew) is defined by the font pipeline in
+  astro.config.mjs. Headlines use the same family (--font-display
+  follows it in theme.css).
 */
 
 @layer base {
 	:root {
-		color-scheme: light dark;
+		color-scheme: light;
 
-		/* Colors */
-		--color-bg: light-dark(#fafaf9, #0f0e0d); /* page canvas */
-		--color-surface: light-dark(#ffffff, #181715); /* cards, secondary buttons, menus */
-		--color-sunken: light-dark(#f2f1ee, #1c1b19); /* features panel, icon tiles, toggles */
-		--color-text: light-dark(#141312, #f3f2ef);
-		--color-text-secondary: light-dark(#57534e, #b4afa8); /* leads, nav and footer links */
-		--color-muted: light-dark(#78716c, #8f8982); /* the muted half of a headline, meta text */
-		--color-border: light-dark(rgb(20 19 18 / 0.08), rgb(255 255 255 / 0.08)); /* card rings */
-		--color-border-strong: light-dark(rgb(20 19 18 / 0.16), rgb(255 255 255 / 0.16));
-		--color-brand: var(--color-text);
-		--color-brand-strong: color-mix(in srgb, var(--color-brand) 84%, var(--color-bg)); /* hover */
+		/* Colors: neutral defaults, overridden by theme.css */
+		--color-bg: #ffffff; /* page canvas */
+		--color-surface: #ffffff; /* cards, inputs, menus */
+		--color-sunken: #f3f6fa; /* alternate bands, feature cards */
+		--color-tint: #e8eef7; /* the inquiry band */
+		--color-text: #0f1b2d;
+		--color-text-secondary: #46566b; /* leads, nav links, descriptions */
+		--color-muted: #556579; /* field hints, meta text */
+		--color-border: #d5dee9;
+		--color-border-strong: #7a8aa0; /* input borders (3:1 against white) */
+		--color-brand: #1d4ed8; /* primary buttons, eyebrows */
+		--color-brand-strong: #1e40af; /* primary hover */
 		--color-brand-soft: var(--color-text-secondary);
-		--color-on-brand: light-dark(#fafaf9, #141312); /* text and icons on brand surfaces */
-		--color-brand-ring: color-mix(in srgb, var(--color-brand) 14%, transparent);
-		--color-accent: light-dark(#d97706, #fbbf24);
-		--color-accent-soft: color-mix(in srgb, var(--color-accent) 22%, transparent);
-		--color-success: #22c55e;
-		--color-warning: #f59e0b;
-		--color-danger: light-dark(#dc2626, #f87171);
+		--color-on-brand: #ffffff;
+		--color-brand-ring: rgb(29 78 216 / 0.28);
+		--color-accent: var(--color-brand);
+		--color-accent-soft: rgb(29 78 216 / 0.12);
+		--color-success: #14532d;
+		--color-success-bg: #e7f5ec;
+		--color-warning: #b45309;
+		--color-danger: #b91c1c;
+		--color-danger-bg: #fdecec;
 
-		/* Night panels: stats, a closing call to action, the highlighted plan */
-		--color-night: light-dark(#141312, #1c1b19);
-		--color-on-night: #f3f2ef;
-		--color-on-night-muted: rgb(243 242 239 / 0.64);
+		/* Night: the hero band, the inquiry card header, the footer */
+		--color-night: #0b2545;
+		--color-night-raised: #12355b; /* owner slots on night */
+		--color-night-line: #5b7aa6; /* outlines on night */
+		--color-on-night: #ffffff;
+		--color-on-night-muted: #d3deee;
+		--color-on-night-eyebrow: #9fb8dc;
 
-		/* Frosted glass: the floating header and photo captions */
-		--glass-bg: light-dark(rgb(255 255 255 / 0.78), rgb(28 27 25 / 0.74));
-		--chip-bg: light-dark(rgb(250 250 249 / 0.78), rgb(24 23 21 / 0.72));
-		--chip-text: light-dark(#141312, #f3f2ef);
-
-		/* Glows, layered over a panel's background color */
-		--glow-daylight:
-			radial-gradient(
-				60% 70% at 100% 0%,
-				light-dark(rgb(255 205 150 / 0.5), rgb(255 170 90 / 0.08)),
-				transparent 70%
-			),
-			radial-gradient(
-				40% 50% at 0% 100%,
-				light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.02)),
-				transparent 70%
-			);
-		--glow-dusk:
-			radial-gradient(55% 90% at 88% 0%, rgb(255 166 87 / 0.24), transparent 65%),
-			radial-gradient(45% 70% at 0% 100%, rgb(140 160 255 / 0.1), transparent 70%);
+		/* Kept for unused template blocks (caption chips, glows) */
+		--glass-bg: rgb(255 255 255 / 0.92);
+		--chip-bg: rgb(255 255 255 / 0.9);
+		--chip-text: var(--color-text);
+		--glow-daylight: none;
+		--glow-dusk: none;
 
 		/* Typography */
-		--font-heading: var(--font-body); /* h1-h6, card titles */
-		--font-weight-heading: 500;
-		--font-weight-display: 400; /* serif headlines, set in --font-display */
-		--font-size-display: clamp(54px, 8.4vw, 120px); /* hero headline */
-		--font-size-h2: clamp(38px, 4.4vw, 60px); /* section headlines */
+		--font-heading: var(--font-body);
+		--font-weight-heading: 600;
+		--font-weight-display: 700;
+		--font-size-display: clamp(34px, 3.9vw, 54px); /* hero headline */
+		--font-size-h2: clamp(26px, 2.5vw, 36px); /* section headlines */
 
 		/* Type scale */
-		--font-size-xs: 0.75rem;
-		--font-size-sm: 0.875rem;
-		--font-size-base: 1rem;
-		--font-size-lg: 1.125rem;
+		--font-size-xs: 0.875rem;
+		--font-size-sm: 0.9375rem;
+		--font-size-base: 1.0625rem;
+		--font-size-lg: 1.1875rem;
 		--font-size-xl: 1.25rem;
 		--font-size-2xl: 1.5rem;
 		--font-size-3xl: 2rem;
 		--font-size-4xl: 2.5rem;
-		--font-size-5xl: 3.5rem;
-		--font-size-6xl: 4.5rem;
+		--font-size-5xl: 3.25rem;
+		--font-size-6xl: 4rem;
 
-		/* Line heights */
-		--leading-tight: 0.95; /* hero headline */
-		--leading-snug: 1.04; /* section headlines */
+		/* Line heights: Hebrew needs room above and below */
+		--leading-tight: 1.2; /* hero headline */
+		--leading-snug: 1.25; /* section headlines */
 		--leading-normal: 1.6; /* body copy */
 		--leading-relaxed: 1.7; /* long-form */
 
-		/* Letter spacing */
-		--tracking-tight: -0.03em; /* hero headline */
-		--tracking-snug: -0.02em; /* serif headlines */
+		/* Letter spacing: always 0. Negative tracking breaks Hebrew letterforms */
+		--tracking-tight: 0;
+		--tracking-snug: 0;
 
 		/* Spacing */
 		--spacing-xs: 0.25rem;
@@ -118,19 +99,20 @@
 		/* Layout */
 		--max-width: 720px; /* reading column */
 		--wide-width: 1200px; /* content container */
-		--gutter: 24px; /* container edge on narrow screens */
-		--sheet-inset: clamp(8px, 1vw, 16px); /* viewport edge to sheet */
-		--sheet-max: 1680px;
-		--section-space: clamp(80px, 9vw, 128px); /* between two blocks */
+		--gutter: 20px; /* container edge on narrow screens */
+		--header-height: 72px;
+		--sheet-inset: 0px;
+		--sheet-max: 100%;
+		--section-space: clamp(56px, 7vw, 96px); /* padding of each band */
 
 		/* Radius */
-		--radius-sm: 8px;
-		--radius: 12px; /* icon tiles */
-		--radius-lg: 18px;
-		--radius-xl: 22px; /* cards */
-		--radius-media: 28px; /* photos */
-		--radius-sheet: clamp(20px, 2.2vw, 32px);
-		--radius-full: 9999px; /* pills: buttons, chips, the header */
+		--radius-sm: 8px; /* buttons, inputs */
+		--radius: 12px; /* cards, photo slots */
+		--radius-lg: 12px;
+		--radius-xl: 12px;
+		--radius-media: 12px;
+		--radius-sheet: 0px;
+		--radius-full: 9999px;
 
 		/* Motion */
 		--ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -139,67 +121,12 @@
 		--transition-slow: 300ms var(--ease-out);
 
 		/* Shadows */
-		--shadow-card:
-			0 0 0 1px var(--color-border), 0 1px 2px light-dark(rgb(20 19 18 / 0.04), rgb(0 0 0 / 0.3)),
-			0 10px 28px -12px light-dark(rgb(20 19 18 / 0.12), rgb(0 0 0 / 0.5));
-		--shadow-card-hover:
-			0 0 0 1px var(--color-border-strong),
-			0 2px 4px light-dark(rgb(20 19 18 / 0.05), rgb(0 0 0 / 0.3)),
-			0 18px 40px -14px light-dark(rgb(20 19 18 / 0.2), rgb(0 0 0 / 0.6));
-		--shadow-glass:
-			inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)),
-			0 0 0 1px var(--color-border),
-			0 12px 32px -12px light-dark(rgb(20 19 18 / 0.18), rgb(0 0 0 / 0.6));
-		--shadow-sm: 0 1px 2px light-dark(rgb(20 19 18 / 0.05), rgb(0 0 0 / 0.3));
+		--shadow-card: 0 0 0 1px var(--color-border);
+		--shadow-card-hover: 0 0 0 1px var(--color-border), 0 6px 20px rgb(11 37 69 / 0.08);
+		--shadow-glass: 0 0 0 1px var(--color-border), 0 8px 24px rgb(11 37 69 / 0.1);
+		--shadow-sm: 0 1px 2px rgb(11 37 69 / 0.06);
 		--shadow: var(--shadow-card);
 		--shadow-lg: var(--shadow-card-hover);
-		--shadow-xl:
-			0 0 0 1px var(--color-border),
-			0 24px 56px -16px light-dark(rgb(20 19 18 / 0.24), rgb(0 0 0 / 0.7));
-	}
-
-	@media (max-width: 640px) {
-		:root {
-			--radius-media: 22px;
-		}
-	}
-
-	/*
-	 * Light-mode values for browsers without light-dark() (Safari < 17.5,
-	 * Chrome < 123). Must mirror the light values above.
-	 */
-	@supports not (color: light-dark(#000, #fff)) {
-		:root {
-			color-scheme: light;
-			--color-bg: #fafaf9;
-			--color-surface: #ffffff;
-			--color-sunken: #f2f1ee;
-			--color-text: #141312;
-			--color-text-secondary: #57534e;
-			--color-muted: #78716c;
-			--color-border: rgb(20 19 18 / 0.08);
-			--color-border-strong: rgb(20 19 18 / 0.16);
-			--color-on-brand: #fafaf9;
-			--color-accent: #d97706;
-			--color-danger: #dc2626;
-			--color-night: #141312;
-			--glass-bg: rgb(255 255 255 / 0.78);
-			--chip-bg: rgb(250 250 249 / 0.78);
-			--chip-text: #141312;
-			--glow-daylight:
-				radial-gradient(60% 70% at 100% 0%, rgb(255 205 150 / 0.5), transparent 70%),
-				radial-gradient(40% 50% at 0% 100%, rgb(255 255 255 / 0.7), transparent 70%);
-			--shadow-card:
-				0 0 0 1px var(--color-border), 0 1px 2px rgb(20 19 18 / 0.04),
-				0 10px 28px -12px rgb(20 19 18 / 0.12);
-			--shadow-card-hover:
-				0 0 0 1px var(--color-border-strong), 0 2px 4px rgb(20 19 18 / 0.05),
-				0 18px 40px -14px rgb(20 19 18 / 0.2);
-			--shadow-glass:
-				inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 1px var(--color-border),
-				0 12px 32px -12px rgb(20 19 18 / 0.18);
-			--shadow-sm: 0 1px 2px rgb(20 19 18 / 0.05);
-			--shadow-xl: 0 0 0 1px var(--color-border), 0 24px 56px -16px rgb(20 19 18 / 0.24);
-		}
+		--shadow-xl: 0 8px 30px rgb(11 37 69 / 0.1);
 	}
 }

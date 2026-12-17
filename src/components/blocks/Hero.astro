@@ -20,153 +20,136 @@ const secondaryCta =
 	value.secondary_cta_label && value.secondary_cta_url
 		? { label: value.secondary_cta_label, url: sanitizeHref(value.secondary_cta_url) }
 		: undefined;
+// A side-by-side hero always has a media column: the owner's photo, or a
+// marked owner slot until he sends one. Never a stock photo.
+const showMedia = !centered;
 ---
 
 <section
 	id={anchor_id || undefined}
-	class:list={["hero", { "hero--centered": centered }]}
+	class:list={["band band--night hero", { "hero--centered": centered }]}
 >
-	<div class="container">
+	<div class="container hero__grid">
+		<div class="hero__copy">
+			{
+				eyebrow && eyebrowUrl && (
+					<a href={eyebrowUrl} class="eyebrow hero__eyebrow-link rise">
+						{eyebrow}
+						<Icon name="ph:arrow-right" aria-hidden="true" class="arrow" />
+					</a>
+				)
+			}
+			{eyebrow && !eyebrowUrl && <p class="eyebrow rise">{eyebrow}</p>}
+			<h1 class="display hero__headline rise">{headline}</h1>
+			{subheadline && <p class="lead hero__lead rise">{subheadline}</p>}
+			{
+				(primaryCta || secondaryCta) && (
+					<div class="actions hero__actions rise">
+						{primaryCta && (
+							<a href={primaryCta.url} class="btn btn-light btn-lg">
+								{primaryCta.label}
+							</a>
+						)}
+						{secondaryCta && (
+							<a href={secondaryCta.url} class="btn btn-outline-night btn-lg">
+								{secondaryCta.label}
+							</a>
+						)}
+					</div>
+				)
+			}
+		</div>
 		{
-			eyebrow && eyebrowUrl && (
-				<a href={eyebrowUrl} class="hero__announce rise">
-					{eyebrow}
-					<Icon name="ph:arrow-right" aria-hidden="true" class="arrow" />
-				</a>
-			)
-		}
-		{eyebrow && !eyebrowUrl && <p class="hero__announce rise">{eyebrow}</p>}
-		<h1 class="display hero__headline rise">{headline}</h1>
-		{
-			(subheadline || primaryCta || secondaryCta) && (
-				<div class="hero__row rise">
-					{subheadline && <p class="lead hero__lead">{subheadline}</p>}
-					{(primaryCta || secondaryCta) && (
-						<div class="actions">
-							{primaryCta && (
-								<a href={primaryCta.url} class="btn btn-primary btn-lg">
-									{primaryCta.label}
-									<Icon name="ph:arrow-right" aria-hidden="true" class="arrow" />
-								</a>
-							)}
-							{secondaryCta && (
-								<a href={secondaryCta.url} class="btn btn-secondary btn-lg">
-									{secondaryCta.label}
-								</a>
-							)}
+			showMedia &&
+				(image ? (
+					<figure class="media hero__media">
+						<div class="media__img">
+							<Image image={image} priority sizes="(max-width: 960px) 100vw, 560px" />
 						</div>
-					)}
-				</div>
-			)
+						{image_caption && <figcaption class="media-chip">{image_caption}</figcaption>}
+					</figure>
+				) : (
+					<div class="owner-slot hero__media" role="img" aria-label="מקום לתמונה של הבעלים">
+						<p>
+							משבצת לתמונה של הבעלים:
+							<br />
+							רכב אמיתי שנרכש, נמל או מגרש
+						</p>
+					</div>
+				))
 		}
 	</div>
-	{
-		image && (
-			<figure class="sheet media settle hero__media">
-				<div class="media__img">
-					<Image
-						image={image}
-						priority
-						sizes="(max-width: 960px) 178vw, min(100vw, 1680px)"
-					/>
-				</div>
-				{image_caption && (
-					<figcaption class="media-chip">
-						{image_caption}
-					</figcaption>
-				)}
-			</figure>
-		)
-	}
 </section>
 
 <style>
 	.hero {
-		padding-block-start: clamp(56px, 7vw, 104px);
+		padding-block: clamp(48px, 7vw, 96px);
 	}
 
-	.hero__announce {
+	.hero__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(32px, 4vw, 56px);
+	}
+
+	.hero__copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+	}
+
+	.hero__copy .eyebrow + .hero__headline {
+		margin-block-start: 0;
+	}
+
+	.hero__eyebrow-link {
 		display: inline-flex;
 		align-items: center;
-		gap: 10px;
-		min-height: 34px;
-		padding-block: 6px;
-		padding-inline: 14px;
-		border-radius: 17px;
-		background: var(--color-surface);
-		box-shadow: var(--shadow-card);
-		font-size: 13.5px;
-		line-height: 1.35;
-		color: var(--color-text-secondary);
-		transition: box-shadow 160ms var(--ease-out);
-	}
-
-	.hero__announce :global(.arrow) {
-		flex: none;
-		color: var(--color-muted);
-	}
-
-	a.hero__announce:hover {
-		box-shadow: var(--shadow-card-hover);
+		gap: 8px;
+		min-height: 44px;
 	}
 
 	.hero__headline {
 		--rise-index: 1;
-		max-width: 16ch;
+		max-width: 18ch;
 		font-size: var(--font-size-display);
 		line-height: var(--leading-tight);
-		letter-spacing: var(--tracking-tight);
-	}
-
-	.hero__announce + .hero__headline {
-		margin-block-start: 28px;
-	}
-
-	.hero__row {
-		--rise-index: 2;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: end;
-		gap: 32px;
-		margin-block-start: 36px;
+		color: var(--color-on-night);
 	}
 
 	.hero__lead {
-		max-width: 50ch;
+		--rise-index: 2;
+		max-width: 34em;
+	}
+
+	.hero__actions {
+		--rise-index: 3;
+		margin-block-start: 8px;
 	}
 
 	.hero__media {
-		margin-block-start: clamp(48px, 5vw, 72px);
-		aspect-ratio: 21 / 9;
-		border-radius: var(--radius-sheet);
+		aspect-ratio: 4 / 3;
+		width: 100%;
 	}
 
-	.hero--centered .container {
+	.hero--centered .hero__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hero--centered .hero__copy {
+		align-items: center;
 		text-align: center;
 	}
 
-	.hero--centered .hero__headline {
-		max-width: 18ch;
-		margin-inline: auto;
-		font-size: clamp(44px, 6.2vw, 88px);
-	}
-
-	.hero--centered .hero__row {
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: center;
-	}
-
-	.hero--centered .actions {
+	.hero--centered .hero__actions {
 		justify-content: center;
 	}
 
 	@media (max-width: 960px) {
-		.hero__row {
+		.hero__grid {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.hero__media {
-			aspect-ratio: 1;
 		}
 	}
 </style>
