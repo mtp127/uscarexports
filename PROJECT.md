@@ -85,7 +85,7 @@ Config is `cloudflare.config.ts` (the `cf` CLI), not `wrangler.jsonc`. Deploy sc
 
 | Page | URL | Purpose | Main components | Content source | Status |
 |---|---|---|---|---|---|
-| Home (landing) | `/` | Explain the service to Israeli dealers, lead to the inquiry form | Hero, how it works (`#how`), FAQ (`#faq`), inquiry form (`#inquiry`) | Draft copy + owner slots until the owner answers | Built locally (milestone 1) |
+| Home (landing) | `/` | Explain the service to Israeli dealers, lead to the inquiry form | Hero (navy, owner photo slot), why the US (`#why`), how it works (`#how`), FAQ (`#faq`), inquiry form (`#inquiry`) | Draft copy + owner slots until the owner answers | Built locally (milestone 1); redesigned in direction A ("navy trust") 2026-12-17 |
 | Inquiry sent / error | `/?sent=1#inquiry`, `/?error=…#inquiry` (states on the same page) | Confirmation or error in Hebrew | Form status message | | Built locally (milestone 1) |
 | 404 | any unknown URL | Hebrew not-found page | | | Built locally |
 | Privacy / terms | `/privacy` | Required once the form stores personal data | Text | OPEN (owner: legal entity) | Milestone 2 |
@@ -130,7 +130,8 @@ Notification goes to: OPEN (owner).
 ## Design inputs
 
 - Reference: none yet. OPEN (owner: sites he likes).
-- Brand assets: none. Fonts must support Hebrew; the template's Inter and Instrument Serif do not have Hebrew glyphs.
+- Visual direction: A, "navy trust" (clean B2B, light only), chosen by the user 2026-12-17 from three directions; pending owner (OWNER-DECISIONS.md). The direction mockups are a private Claude artifact, not in the repo.
+- Brand assets: none. Fonts must support Hebrew (currently IBM Plex Sans Hebrew); the template's Inter and Instrument Serif do not have Hebrew glyphs.
 - Reviewer screens: 390, 1440, 2000, 3840px (default; the owner will mostly look on his phone, so 390 first).
 
 ## Media and privacy

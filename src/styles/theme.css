@@ -1,35 +1,42 @@
 /*
-  theme.css -- your theme overrides. This is the file to edit to
-  retheme the site.
+  theme.css -- the site's brand layer: direction A, "navy trust".
+  Chosen by the user 2026-12-17, pending owner confirmation
+  (OWNER-DECISIONS.md). These are the values the owner may change:
+  palette and fonts. Structural tokens live in tokens.css.
 
-  Every design token lives in src/styles/tokens.css (colors, glows,
-  type scale, spacing, layout, radii, shadows) with its default value.
-  Override any of them here: declarations in this file are unlayered,
-  so they always beat the @layer base defaults in tokens.css.
+  Declarations here are unlayered, so they beat the @layer base
+  defaults in tokens.css. Light mode only: use plain colors, never
+  light-dark().
 
-  Colors are defined with light-dark(). Overriding with a plain color
-  changes light and dark mode at once; use light-dark(<light>, <dark>)
-  to set different values per mode.
-
-  Ink is the brand: --color-brand follows --color-text. To give the
-  buttons a color, set --color-brand and --color-on-brand together.
-  --color-accent colors the featured testimonial's quote mark. Set
-  --glow-daylight or --glow-dusk to none for flat panels.
-
-  Webfonts are loaded in astro.config.mjs (--font-body for text,
-  --font-display for headlines). Swap the loaded fonts there; use
-  overrides here for system fonts or a separate face for card titles.
-
-  Example:
-
-  :root {
-    --color-brand: light-dark(#14532d, #bbf7d0);
-    --color-on-brand: light-dark(#f0fdf4, #052e16);
-    --color-accent: light-dark(#15803d, #4ade80);
-    --glow-daylight: none;
-    --radius-sheet: 16px;
-  }
+  Every text/background pair is measured in DESIGN.md › Color. When a
+  color changes here, measure its pairs again and update that table.
 */
 
 :root {
+	/* Navy: the hero band, the inquiry card header, the footer */
+	--color-night: #0b2545;
+	--color-night-raised: #12355b;
+	--color-night-line: #5b7aa6;
+	--color-on-night: #ffffff;
+	--color-on-night-muted: #d3deee;
+	--color-on-night-eyebrow: #9fb8dc;
+
+	/* Blue: primary buttons, eyebrows, step markers, focus ring */
+	--color-brand: #1d4ed8;
+	--color-brand-strong: #1e40af;
+	--color-on-brand: #ffffff;
+
+	/* Ink and surfaces */
+	--color-text: #0f1b2d;
+	--color-text-secondary: #46566b;
+	--color-muted: #556579;
+	--color-bg: #ffffff;
+	--color-surface: #ffffff;
+	--color-sunken: #f3f6fa;
+	--color-tint: #e8eef7;
+	--color-border: #d5dee9;
+	--color-border-strong: #7a8aa0;
+
+	/* One family for headlines and text */
+	--font-display: var(--font-body);
 }

@@ -77,7 +77,6 @@ const pageCtx = createPublicPageContext({
 const isLoggedIn = !!Astro.locals.user;
 const hasMenuPanel = navLinks.length > 0 || panelButtons.length > 0 || isLoggedIn;
 const year = new Date().getFullYear();
-const wordmarkLength = [...siteTitle].length;
 ---
 
 <!doctype html>
@@ -88,25 +87,12 @@ const wordmarkLength = [...siteTitle].length;
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<Font cssVariable="--font-body" preload />
-		<Font cssVariable="--font-display" preload={[{ style: "normal" }]} />
-		<script is:inline>
-			// Apply an explicit theme choice immediately to prevent flash.
-			// With no cookie, color-scheme: light dark follows the OS.
-			(function () {
-				var c = document.cookie;
-				var i = c.indexOf("theme=");
-				var theme = i >= 0 ? c.slice(i + 6).split(";")[0] : null;
-				if (theme === "dark" || theme === "light") {
-					document.documentElement.classList.add(theme);
-				}
-			})();
-		</script>
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">דילוג לתוכן</a>
 		<header class="site-header">
-			<div class="nav">
+			<div class="nav container">
 				<a href="/" class="nav__logo" dir="auto">
 					{
 						siteLogo ? (
@@ -214,7 +200,7 @@ const wordmarkLength = [...siteTitle].length;
 					</div>
 					{
 						footerColumns.map((column) => (
-							<div class="footer__column">
+							<nav class="footer__column" aria-label={column.heading || "ניווט בתחתית"}>
 								{column.heading && <h2 class="footer__heading">{column.heading}</h2>}
 								<ul class="footer__links">
 									{column.items.map((item) => (
@@ -230,92 +216,18 @@ const wordmarkLength = [...siteTitle].length;
 										</li>
 									))}
 								</ul>
-							</div>
+							</nav>
 						))
 					}
 				</div>
 				<div class="footer__legal">
-					<p>&copy; {year} {siteTitle}. כל הזכויות שמורות.</p>
-					<div class="theme-switcher" role="group" aria-label="ערכת צבעים">
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="light"
-							aria-pressed="false"
-							aria-label="מצב בהיר">בהיר</button
-						>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="dark"
-							aria-pressed="false"
-							aria-label="מצב כהה">כהה</button
-						>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="system"
-							aria-pressed="false"
-							aria-label="לפי המכשיר">מערכת</button
-						>
-					</div>
+					<p>&copy; {year} <bdi>{siteTitle}</bdi></p>
+					<p class="owner-slot-text">שם העסק ופרטי קשר: ממתינים לבעלים</p>
 				</div>
-			</div>
-			<div
-				class="footer__wordmark"
-				aria-hidden="true"
-				dir="auto"
-				style={`--wordmark-length: ${wordmarkLength}`}
-			>
-				{siteTitle}
 			</div>
 		</footer>
 
 		<EmDashBodyEnd page={pageCtx} />
-
-		<script>
-			// Theme switcher
-			const THEME_REGEX = /theme=([^;]+)/;
-			const themeBtns =
-				document.querySelectorAll<HTMLButtonElement>(".theme-btn");
-			const root = document.documentElement;
-
-			function setTheme(theme: string) {
-				const secure = location.protocol === "https:" ? "; Secure" : "";
-				if (theme === "system") {
-					document.cookie = `theme=; path=/; max-age=0; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-				} else {
-					document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-					root.classList.add(theme);
-				}
-				updateActiveBtn(theme);
-			}
-
-			function updateActiveBtn(theme: string) {
-				themeBtns.forEach((btn) => {
-					const active = btn.dataset.theme === theme;
-					btn.classList.toggle("active", active);
-					btn.setAttribute("aria-pressed", String(active));
-				});
-			}
-
-			function getStoredTheme(): string {
-				const match = document.cookie.match(THEME_REGEX);
-				return match ? match[1] : "system";
-			}
-
-			// Initialize - apply stored theme on load
-			const storedTheme = getStoredTheme();
-			setTheme(storedTheme);
-
-			themeBtns.forEach((btn) => {
-				btn.addEventListener("click", () => {
-					setTheme(btn.dataset.theme || "system");
-				});
-			});
-		</script>
 
 		<script>
 			const header = document.querySelector<HTMLElement>(".site-header");
@@ -389,24 +301,6 @@ const wordmarkLength = [...siteTitle].length;
 					padding: 0;
 				}
 
-				/*
-				 * Design tokens live in src/styles/tokens.css. Colors are
-				 * defined with light-dark(); these rules pin the scheme when
-				 * the footer switcher sets an explicit choice. With no class,
-				 * color-scheme: light dark follows the OS preference. The
-				 * @supports guard keeps the toggle from forcing dark UA form
-				 * controls on browsers stuck on the plain-light fallback.
-				 */
-				@supports (color: light-dark(#000, #fff)) {
-					:root.light {
-						color-scheme: light;
-					}
-
-					:root.dark {
-						color-scheme: dark;
-					}
-				}
-
 				html {
 					scroll-behavior: smooth;
 				}
@@ -432,7 +326,6 @@ const wordmarkLength = [...siteTitle].length;
 					min-height: 100vh;
 					font-family: var(--font-body);
 					font-size: var(--font-size-base);
-					font-feature-settings: "cv11", "ss01";
 					line-height: var(--leading-normal);
 					color: var(--color-text);
 					background: var(--color-bg);
@@ -463,7 +356,7 @@ const wordmarkLength = [...siteTitle].length;
 				}
 
 				:where(:not([class*="emdash"]):not([class*="ec-"])):focus-visible {
-					outline: 2px solid var(--color-text);
+					outline: 3px solid var(--color-brand);
 					outline-offset: 2px;
 				}
 
@@ -493,7 +386,7 @@ const wordmarkLength = [...siteTitle].length;
 					font-family: var(--font-heading);
 					font-weight: var(--font-weight-heading);
 					line-height: 1.3;
-					letter-spacing: -0.01em;
+					letter-spacing: 0;
 					text-wrap: balance;
 				}
 
@@ -515,12 +408,15 @@ const wordmarkLength = [...siteTitle].length;
 					inset-block-start: 12px;
 					inset-inline-start: 12px;
 					z-index: 100;
-					padding: 10px 18px;
-					border-radius: var(--radius-full);
+					display: inline-flex;
+					align-items: center;
+					min-height: 44px;
+					padding-inline: 18px;
+					border-radius: var(--radius-sm);
 					background: var(--color-brand);
 					color: var(--color-on-brand);
-					font-size: 14px;
-					font-weight: 500;
+					font-size: 15px;
+					font-weight: 600;
 					translate: 0 calc(-100% - 24px);
 					transition: translate var(--transition-fast);
 				}
@@ -559,10 +455,58 @@ const wordmarkLength = [...siteTitle].length;
 					flex-direction: column;
 				}
 
-				/* Anchor targets land below the floating header */
+				/*
+				 * Bands: full-width sections with their own background. Every
+				 * block on the home page is one band, so two neighbours sit
+				 * one band padding apart in any order.
+				 */
+				.band {
+					padding-block: var(--section-space);
+				}
+
+				.band--sunken {
+					background: var(--color-sunken);
+				}
+
+				.band--tint {
+					background: var(--color-tint);
+				}
+
+				.band--night {
+					background: var(--color-night);
+					color: var(--color-on-night);
+				}
+
+				.band--night :focus-visible {
+					outline-color: var(--color-on-night);
+				}
+
+				/*
+				 * Owner slots: where the owner's own photo or text will go.
+				 * Never filled with stock (DESIGN.md › Negative rules).
+				 */
+				.owner-slot {
+					display: grid;
+					place-items: center;
+					padding: 24px;
+					border: 2px dashed var(--color-border-strong);
+					border-radius: var(--radius-media);
+					background: var(--color-sunken);
+					color: var(--color-text-secondary);
+					font-size: var(--font-size-sm);
+					text-align: center;
+				}
+
+				.band--night .owner-slot {
+					border-color: var(--color-night-line);
+					background: var(--color-night-raised);
+					color: var(--color-on-night-muted);
+				}
+
+				/* Anchor targets land below the sticky header */
 				section[id],
 				main {
-					scroll-margin-top: 88px;
+					scroll-margin-top: calc(var(--header-height) + 16px);
 				}
 
 				.media {
@@ -577,7 +521,7 @@ const wordmarkLength = [...siteTitle].length;
 					position: absolute;
 					inset: 0;
 					border-radius: inherit;
-					box-shadow: inset 0 0 0 1px light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
+					box-shadow: inset 0 0 0 1px rgb(11 37 69 / 0.1);
 					pointer-events: none;
 				}
 
@@ -602,14 +546,13 @@ const wordmarkLength = [...siteTitle].length;
 				.sheet--night {
 					color: var(--color-on-night);
 					background: var(--glow-dusk), var(--color-night);
-					box-shadow: inset 0 0 0 1px light-dark(transparent, var(--color-border));
 				}
 
 				/* Type */
 
 				.section-header {
-					max-width: 780px;
-					margin-bottom: clamp(40px, 5vw, 64px);
+					max-width: 680px;
+					margin-block-end: clamp(32px, 4vw, 48px);
 				}
 
 				.section-header--center {
@@ -632,8 +575,8 @@ const wordmarkLength = [...siteTitle].length;
 				}
 
 				.section-subheadline {
-					margin-top: 20px;
-					font-size: 18px;
+					margin-block-start: 12px;
+					font-size: var(--font-size-lg);
 					line-height: 1.55;
 					color: var(--color-text-secondary);
 					text-wrap: pretty;
@@ -642,15 +585,15 @@ const wordmarkLength = [...siteTitle].length;
 				.eyebrow {
 					display: inline-block;
 					font-family: var(--font-body);
-					font-size: 13px;
-					font-weight: 500;
+					font-size: 16px;
+					font-weight: 600;
 					line-height: 1.4;
 					letter-spacing: normal;
-					color: var(--color-text-secondary);
+					color: var(--color-brand);
 				}
 
 				.eyebrow + :is(h1, h2, h3) {
-					margin-top: 18px;
+					margin-block-start: 10px;
 				}
 
 				.display {
@@ -663,15 +606,19 @@ const wordmarkLength = [...siteTitle].length;
 				}
 
 				.lead {
-					font-size: 19px;
-					line-height: 1.55;
+					font-size: var(--font-size-lg);
+					line-height: 1.6;
 					color: var(--color-text-secondary);
 					text-wrap: pretty;
 				}
 
-				.sheet--night
-					:is(.eyebrow, .lead, .section-subheadline, .section-headline__muted) {
+				:is(.sheet--night, .band--night)
+					:is(.lead, .section-subheadline, .section-headline__muted) {
 					color: var(--color-on-night-muted);
+				}
+
+				:is(.sheet--night, .band--night) .eyebrow {
+					color: var(--color-on-night-eyebrow);
 				}
 
 				/* Buttons and links */
@@ -685,12 +632,12 @@ const wordmarkLength = [...siteTitle].length;
 					min-height: 44px;
 					padding: 10px 20px;
 					border: 0;
-					border-radius: var(--radius-full);
+					border-radius: var(--radius-sm);
 					background: var(--color-brand);
 					color: var(--color-on-brand);
 					font-family: inherit;
-					font-size: 15px;
-					font-weight: 500;
+					font-size: 16px;
+					font-weight: 600;
 					line-height: 1.2;
 					text-align: center;
 					text-decoration: none;
@@ -708,27 +655,37 @@ const wordmarkLength = [...siteTitle].length;
 
 				.btn:active,
 				.btn-primary:active {
-					scale: 0.96;
+					scale: 0.98;
 				}
 
 				.btn-secondary {
 					background: var(--color-surface);
 					color: var(--color-text);
-					box-shadow: var(--shadow-card);
+					box-shadow: inset 0 0 0 1px var(--color-border-strong);
 				}
 
 				.btn-secondary:hover {
-					background: var(--color-surface);
-					box-shadow: var(--shadow-card-hover);
+					background: var(--color-sunken);
 				}
 
+				/* On navy: a white button, and an outlined one */
 				.btn-light {
-					background: #fafaf9;
-					color: #141312;
+					background: #ffffff;
+					color: var(--color-night);
 				}
 
 				.btn-light:hover {
-					background: #ffffff;
+					background: var(--color-tint);
+				}
+
+				.btn-outline-night {
+					background: transparent;
+					color: var(--color-on-night);
+					box-shadow: inset 0 0 0 1px var(--color-night-line);
+				}
+
+				.btn-outline-night:hover {
+					background: var(--color-night-raised);
 				}
 
 				.btn-glass {
@@ -744,21 +701,21 @@ const wordmarkLength = [...siteTitle].length;
 				}
 
 				.btn-sm {
-					min-height: 40px;
-					padding-inline: 16px;
-					font-size: 14px;
+					min-height: 44px;
+					padding-inline: 18px;
+					font-size: 16px;
 				}
 
 				.btn-lg {
-					min-height: 50px;
-					padding-inline: 24px;
-					font-size: 15.5px;
+					min-height: 52px;
+					padding-inline: 28px;
+					font-size: 17px;
 				}
 
 				.actions {
 					display: flex;
 					flex-wrap: wrap;
-					gap: 10px;
+					gap: 12px;
 				}
 
 				.text-link {
@@ -850,8 +807,8 @@ const wordmarkLength = [...siteTitle].length;
 					font-weight: 500;
 					line-height: 1.3;
 					box-shadow:
-						inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1)),
-						0 10px 30px -10px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.5));
+						inset 0 0 0 1px rgb(255 255 255 / 0.6),
+						0 10px 30px -10px rgb(0 0 0 / 0.35);
 					-webkit-backdrop-filter: blur(16px) saturate(1.5);
 					backdrop-filter: blur(16px) saturate(1.5);
 				}
@@ -972,86 +929,89 @@ const wordmarkLength = [...siteTitle].length;
 		</style>
 
 		<style>
+			/* Header: a plain white bar with a hairline, sticky at the top */
 			.site-header {
 				position: sticky;
 				top: 0;
 				z-index: 50;
-				padding-block-start: 12px;
-				padding-inline: var(--sheet-inset);
-				pointer-events: none;
+				background: var(--color-surface);
+				border-block-end: 1px solid var(--color-border);
 			}
 
 			.nav {
 				position: relative;
 				display: flex;
 				align-items: center;
-				gap: 36px;
-				width: min(100%, var(--wide-width) + 40px);
-				height: 60px;
-				margin-inline: auto;
-				padding-inline: 24px 10px;
-				border-radius: var(--radius-full);
-				background: var(--glass-bg);
-				box-shadow: var(--shadow-glass);
-				-webkit-backdrop-filter: saturate(1.6) blur(18px);
-				backdrop-filter: saturate(1.6) blur(18px);
-				pointer-events: auto;
+				gap: 24px;
+				min-height: var(--header-height);
 			}
 
 			.nav__logo {
+				display: inline-flex;
+				align-items: center;
 				min-width: 0;
+				min-height: 44px;
 				overflow: hidden;
 				font-family: var(--font-display);
-				font-size: 28px;
+				font-size: 20px;
+				font-weight: 700;
 				line-height: 1.2;
-				letter-spacing: -0.01em;
+				color: var(--color-night);
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
 
-			/* The site title may be Latin inside the RTL header: keep it whole on phones. */
-			@media (max-width: 420px) {
-				.nav__logo {
-					font-size: 22px;
-				}
-			}
-
 			.nav__logo-img {
 				width: auto;
-				height: 32px;
+				height: 36px;
 				max-width: 180px;
 				object-fit: contain;
 			}
 
 			.nav__links {
 				display: flex;
-				gap: 28px;
-				font-size: 14.5px;
+				gap: 4px;
+				margin-inline-start: auto;
+				font-size: 16px;
 				color: var(--color-text-secondary);
 			}
 
 			.nav__links a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+				padding-inline: 14px;
+				border-radius: var(--radius-sm);
 				white-space: nowrap;
-				transition: color var(--transition-fast);
+				transition:
+					color var(--transition-fast),
+					background-color var(--transition-fast);
 			}
 
 			.nav__links a:hover {
 				color: var(--color-text);
+				background: var(--color-sunken);
 			}
 
 			.nav__actions {
 				display: flex;
 				flex: none;
 				align-items: center;
-				gap: 6px;
+				gap: 8px;
 				margin-inline-start: auto;
 			}
 
+			.nav__links + .nav__actions {
+				margin-inline-start: 0;
+			}
+
 			.nav__admin {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
 				padding-inline: 10px;
-				font-size: 14px;
+				font-size: 15px;
 				color: var(--color-muted);
-				transition: color var(--transition-fast);
 			}
 
 			.nav__admin:hover {
@@ -1065,16 +1025,15 @@ const wordmarkLength = [...siteTitle].length;
 			.nav__menu-btn {
 				display: none;
 				place-items: center;
-				width: 40px;
-				height: 40px;
+				width: 44px;
+				height: 44px;
 				padding: 0;
-				border: 0;
-				border-radius: 50%;
-				background: none;
-				color: inherit;
-				font-size: 20px;
+				border: 1px solid var(--color-border);
+				border-radius: var(--radius-sm);
+				background: var(--color-surface);
+				color: var(--color-text);
+				font-size: 22px;
 				cursor: pointer;
-				transition: background-color var(--transition-fast);
 			}
 
 			.nav__menu-btn:hover,
@@ -1089,25 +1048,24 @@ const wordmarkLength = [...siteTitle].length;
 
 			.nav__panel {
 				position: absolute;
-				inset-block-start: calc(100% + 8px);
-				inset-inline: 0;
+				inset-block-start: calc(100% + 1px);
+				inset-inline: calc(var(--gutter) * -1);
 				display: none;
-				max-height: calc(100dvh - 96px);
+				max-height: calc(100dvh - var(--header-height));
 				overflow-y: auto;
-				padding: 8px;
-				border-radius: 26px;
+				padding: 8px var(--gutter) 16px;
 				background: var(--color-surface);
-				box-shadow: var(--shadow-glass);
+				border-block-end: 1px solid var(--color-border);
+				box-shadow: 0 12px 24px rgb(11 37 69 / 0.08);
 			}
 
 			.nav__panel a {
 				display: flex;
 				align-items: center;
 				min-height: 48px;
-				padding-inline: 18px;
-				border-radius: 18px;
-				font-size: 16px;
-				transition: background-color var(--transition-fast);
+				padding-inline: 12px;
+				border-radius: var(--radius-sm);
+				font-size: 17px;
 			}
 
 			.nav__panel a:hover {
@@ -1118,9 +1076,15 @@ const wordmarkLength = [...siteTitle].length;
 				color: var(--color-muted);
 			}
 
+			/* Footer: the navy band that closes every page */
 			.site-footer {
-				overflow: hidden;
-				padding-top: calc(var(--section-space) / 2);
+				padding-block: clamp(40px, 5vw, 56px) 24px;
+				background: var(--color-night);
+				color: var(--color-on-night-muted);
+			}
+
+			.site-footer :focus-visible {
+				outline-color: var(--color-on-night);
 			}
 
 			.footer__grid {
@@ -1128,54 +1092,56 @@ const wordmarkLength = [...siteTitle].length;
 				grid-template-columns: minmax(0, 1.5fr);
 				grid-auto-columns: minmax(0, 1fr);
 				grid-auto-flow: column;
-				gap: 48px;
+				gap: 40px;
 			}
 
 			.footer__logo {
-				display: inline-block;
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
 				font-family: var(--font-display);
-				font-size: 28px;
-				line-height: 1;
-				letter-spacing: -0.01em;
+				font-size: 20px;
+				font-weight: 700;
+				color: var(--color-on-night);
 			}
 
 			.footer__logo-img {
 				width: auto;
-				height: 32px;
+				height: 36px;
 				max-width: 180px;
 				object-fit: contain;
 			}
 
 			.footer__tagline {
-				max-width: 30ch;
-				margin-top: 14px;
-				font-size: 14.5px;
-				color: var(--color-muted);
+				max-width: 32ch;
+				margin-block-start: 8px;
+				font-size: 15px;
 			}
 
 			.footer__heading {
-				margin-bottom: 16px;
-				font-size: 13px;
-				font-weight: 500;
-				line-height: 1.4;
-				letter-spacing: normal;
-				color: var(--color-muted);
+				margin-block-end: 4px;
+				font-size: 14px;
+				font-weight: 600;
+				color: var(--color-on-night-eyebrow);
 			}
 
 			.footer__links {
 				display: grid;
-				gap: 10px;
 			}
 
 			.footer__link {
-				font-size: 14.5px;
-				color: var(--color-text-secondary);
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+				font-size: 16px;
+				color: var(--color-on-night-muted);
 				overflow-wrap: anywhere;
-				transition: color var(--transition-fast);
 			}
 
 			.footer__link:hover {
-				color: var(--color-text);
+				color: var(--color-on-night);
+				text-decoration: underline;
+				text-underline-offset: 3px;
 			}
 
 			.footer__legal {
@@ -1183,79 +1149,26 @@ const wordmarkLength = [...siteTitle].length;
 				flex-wrap: wrap;
 				align-items: center;
 				justify-content: space-between;
-				gap: 16px;
-				margin-top: 72px;
-				font-size: 13.5px;
-				color: var(--color-muted);
-			}
-
-			.theme-switcher {
-				display: inline-flex;
-				padding: 3px;
-				border-radius: var(--radius-full);
-				background: var(--color-sunken);
-			}
-
-			.theme-btn {
-				height: 28px;
-				padding-block: 0;
-				padding-inline: 12px;
-				border: 0;
-				border-radius: var(--radius-full);
-				background: transparent;
-				color: var(--color-text-secondary);
-				font-family: inherit;
-				font-size: 12.5px;
-				cursor: pointer;
-				transition:
-					background-color var(--transition-fast),
-					color var(--transition-fast),
-					box-shadow var(--transition-fast);
-			}
-
-			.theme-btn:hover {
-				color: var(--color-text);
-			}
-
-			.theme-btn[aria-pressed="true"] {
-				background: var(--color-surface);
-				color: var(--color-text);
-				box-shadow: var(--shadow-card);
-			}
-
-			.footer__wordmark {
-				margin-top: 40px;
-				margin-bottom: -0.2em;
-				font-family: var(--font-display);
-				/* About 0.35em per letter, so 250vw / letters keeps a long title within the page */
-				font-size: min(clamp(128px, 27vw, 440px), 250vw / var(--wordmark-length, 6));
-				line-height: 0.8;
-				letter-spacing: -0.045em;
-				text-align: center;
-				white-space: nowrap;
-				color: transparent;
-				background: linear-gradient(
-					180deg,
-					color-mix(in srgb, var(--color-text) 9%, transparent),
-					color-mix(in srgb, var(--color-text) 2%, transparent) 75%
-				);
-				-webkit-background-clip: text;
-				background-clip: text;
-				-webkit-user-select: none;
-				user-select: none;
-				pointer-events: none;
+				gap: 8px 24px;
+				margin-block-start: 32px;
+				padding-block-start: 20px;
+				border-block-start: 1px solid var(--color-night-raised);
+				font-size: 14px;
 			}
 
 			@media (max-width: 960px) {
 				.nav {
-					gap: 16px;
-					padding-inline-start: 20px;
+					gap: 12px;
 				}
 
 				.nav__links,
 				.nav__admin,
 				.nav__cta ~ .nav__cta {
 					display: none;
+				}
+
+				.nav__actions {
+					margin-inline-start: auto;
 				}
 
 				.nav__menu-btn {
@@ -1267,23 +1180,15 @@ const wordmarkLength = [...siteTitle].length;
 				}
 
 				.footer__grid {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
+					grid-template-columns: minmax(0, 1fr);
 					grid-auto-flow: row;
-					gap: 40px 24px;
-				}
-
-				.footer__brand {
-					grid-column: 1 / -1;
+					gap: 24px;
 				}
 			}
 
-			@media (forced-colors: active) {
-				.theme-btn[aria-pressed="true"] {
-					outline: 1px solid CanvasText;
-				}
-
-				.footer__wordmark {
-					display: none;
+			@media (max-width: 420px) {
+				.nav__logo {
+					font-size: 18px;
 				}
 			}
 		</style>

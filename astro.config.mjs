@@ -4,7 +4,6 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import icon from "astro-iconset";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
-import { Features } from "lightningcss";
 
 export default defineConfig({
 	output: "server",
@@ -14,15 +13,6 @@ export default defineConfig({
 		responsiveStyles: true,
 	},
 	vite: {
-		css: {
-			// Keep light-dark() native so the footer theme switcher works in
-			// production. For older browsers, Lightning CSS otherwise rewrites
-			// it into variables that follow only prefers-color-scheme, which the
-			// :root.light / :root.dark color-scheme rules in Base.astro can't
-			// reach. Browsers without light-dark() get the light fallback in
-			// tokens.css.
-			lightningcss: { exclude: Features.LightDark },
-		},
 		ssr: {
 			optimizeDeps: {
 				// Pre-bundle so it isn't discovered mid-render, which would trigger
@@ -86,20 +76,14 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			// Hebrew-capable fonts. Provisional until the owner picks (DESIGN.md).
-			name: "Heebo",
+			// Direction A (navy trust), pending owner confirmation (DESIGN.md).
+			// One Hebrew + Latin family for text and headlines; --font-display
+			// follows it in src/styles/theme.css.
+			name: "IBM Plex Sans Hebrew",
 			cssVariable: "--font-body",
 			weights: [400, 500, 600, 700],
 			subsets: ["hebrew", "latin"],
-			fallbacks: ["sans-serif"],
-		},
-		{
-			provider: fontProviders.google(),
-			name: "Frank Ruhl Libre",
-			cssVariable: "--font-display",
-			weights: [400, 500],
-			subsets: ["hebrew", "latin"],
-			fallbacks: ["serif"],
+			fallbacks: ["Arial", "sans-serif"],
 		},
 	],
 	devToolbar: { enabled: false },

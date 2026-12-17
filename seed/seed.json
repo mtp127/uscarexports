@@ -122,7 +122,7 @@
 						},
 						{
 							"slug": "subheadline",
-							"label": "Second sentence (shown muted after the headline)",
+							"label": "Second sentence (shown under the headline)",
 							"type": "text"
 						},
 						{
@@ -182,6 +182,12 @@
 									}
 								]
 							}
+						},
+						{
+							"slug": "numbered",
+							"label": "Show as numbered steps (for how it works)",
+							"type": "boolean",
+							"defaultValue": false
 						},
 						{
 							"slug": "anchor_id",
@@ -866,6 +872,11 @@
 			"items": [
 				{
 					"type": "custom",
+					"label": "למה מארה״ב",
+					"url": "/#why"
+				},
+				{
+					"type": "custom",
 					"label": "איך זה עובד",
 					"url": "/#how"
 				},
@@ -886,6 +897,11 @@
 			"name": "footer_company",
 			"label": "באתר",
 			"items": [
+				{
+					"type": "custom",
+					"label": "למה מארה״ב",
+					"url": "/#why"
+				},
 				{
 					"type": "custom",
 					"label": "איך זה עובד",
@@ -917,21 +933,48 @@
 							"_type": "marketing_hero",
 							"_version": 1,
 							"_key": "hero",
-							"centered": true,
-							"headline": "רכבים מארה״ב לסוחרי רכב בישראל.",
-							"subheadline": "מחפשים דגם מסוים או כמה רכבים למגרש? ספרו לנו מה אתם צריכים ונחזור אליכם עם הצעה.",
+							"centered": false,
+							"headline": "רכבים מארה״ב, לפי ההזמנה של הסוחר.",
+							"subheadline": "ספרו לנו איזה דגם, כמה יחידות ובאיזה תקציב. נבדוק מה זמין בארה״ב ונחזור אליכם עם הצעה מסודרת.",
 							"primary_cta_label": "שליחת פנייה",
 							"primary_cta_url": "/#inquiry",
 							"secondary_cta_label": "איך זה עובד",
-							"secondary_cta_url": "/#how"
+							"secondary_cta_url": "/#how",
+							"eyebrow": "רכש רכבים בארה״ב · לסוחרי רכב בישראל"
+						},
+						{
+							"_type": "marketing_features",
+							"_version": 1,
+							"_key": "why",
+							"eyebrow": "למה לרכוש מארה״ב",
+							"headline": "ספק אחד בארה״ב שעובד לפי הבקשה שלכם.",
+							"subheadline": "(טיוטה, ממתין לבעלים)",
+							"numbered": false,
+							"features": [
+								{
+									"icon": "globe",
+									"title": "מחפשים בשבילכם",
+									"description": "אתם אומרים איזה רכב צריך למגרש. אנחנו מחפשים אותו בארה״ב."
+								},
+								{
+									"icon": "file",
+									"title": "הצעה לפני כל רכישה",
+									"description": "שום רכב לא נקנה לפני שקיבלתם הצעה ואישרתם אותה."
+								},
+								{
+									"icon": "users",
+									"title": "איש קשר אחד",
+									"description": "מדברים עם אותו אדם מהפנייה הראשונה ועד שהרכב יוצא לישראל."
+								}
+							],
+							"anchor_id": "why"
 						},
 						{
 							"_type": "marketing_features",
 							"_version": 1,
 							"_key": "how",
-							"anchor_id": "how",
 							"eyebrow": "איך זה עובד",
-							"headline": "מהפנייה ועד הרכב.",
+							"headline": "ארבעה שלבים, מהפנייה ועד הרכב.",
 							"subheadline": "(טיוטה, ממתין לבעלים)",
 							"features": [
 								{
@@ -954,7 +997,9 @@
 									"title": "שילוח לישראל",
 									"description": "הרכב יוצא לדרך לישראל."
 								}
-							]
+							],
+							"numbered": true,
+							"anchor_id": "how"
 						},
 						{
 							"_type": "marketing_faq",

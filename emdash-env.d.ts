@@ -33,6 +33,7 @@ export interface PageContentMarketingFeaturesV1Block {
   "subheadline"?: string | null;
   "eyebrow"?: string | null;
   "features": { "icon": "zap" | "shield" | "users" | "chart" | "code" | "globe" | "heart" | "star" | "check" | "lock" | "clock" | "cloud" | "building" | "leaf" | "gauge" | "thermometer" | "plug" | "bell" | "file" | "sun" | "trend"; "title": string; "description": string }[];
+  "numbered"?: boolean | null;
   "anchor_id"?: string | null;
 }
 

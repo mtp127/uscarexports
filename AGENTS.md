@@ -25,6 +25,7 @@ Stop the dev server before build/typecheck and restart it after (it 500s on a st
 ## Rules for this site
 
 - Hebrew text, `lang="he" dir="rtl"`, logical CSS properties only. See DESIGN.md.
+- Light mode only, direction A ("navy trust"): palette and fonts in `src/styles/theme.css`, structure in `src/styles/tokens.css`. No dark mode, theme switcher or `light-dark()`. Where the template reference below (Visual character, Customisation, footer switcher, wordmark, glass header, Instrument Serif/Inter) disagrees with DESIGN.md, DESIGN.md wins.
 - Never publish a figure, claim or brand choice that isn't in OWNER-DECISIONS.md. Never use stock photos. Missing owner content shows as a marked owner slot.
 - The repo is **public**: no owner phone, email or address in it until he confirms they're public.
 - One branch + PR per change; follow `site-change` for every change. The user merges.
