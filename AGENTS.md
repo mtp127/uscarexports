@@ -13,7 +13,9 @@ bun run typecheck
 bun run build
 ```
 
-Stop the dev server before build/typecheck and restart it after (it 500s on a stale Vite cache). Config is `cloudflare.config.ts` (`cf` CLI). When a Cloudflare account exists, pin it on every command (`CLOUDFLARE_ACCOUNT_ID=…`). This machine's login sees AlterTX, Majestic and a personal account: **never create resources for this site in any of them.**
+Stop the dev server before build/typecheck and restart it after (it 500s on a stale Vite cache).
+
+**First local run (or after deleting `.cloudflare/state`):** the dev server creates the schema but not the content. Open http://localhost:4321/_emdash/admin, enter the site title, choose **Sample content** and continue; that applies `seed/seed.json` (the Hebrew home page). For the account step locally, use the dev bypass link the dev server prints. Local state lives in `.cloudflare/state` (gitignored); `seed/seed.json` applies only to an empty database. Config is `cloudflare.config.ts` (`cf` CLI). When a Cloudflare account exists, pin it on every command (`CLOUDFLARE_ACCOUNT_ID=…`). This machine's login sees AlterTX, Majestic and a personal account: **never create resources for this site in any of them.**
 
 ## Access
 
@@ -26,7 +28,8 @@ Stop the dev server before build/typecheck and restart it after (it 500s on a st
 - Never publish a figure, claim or brand choice that isn't in OWNER-DECISIONS.md. Never use stock photos. Missing owner content shows as a marked owner slot.
 - The repo is **public**: no owner phone, email or address in it until he confirms they're public.
 - One branch + PR per change; follow `site-change` for every change. The user merges.
-- The inquiry form backend follows alter-construction `src/pages/api/estimate.ts` (origin check, honeypot, D1 insert, fail-open email).
+- The inquiry form: block `src/components/blocks/Inquiry.astro`, fields in `src/utils/inquiry.ts`, endpoint `src/pages/api/inquiry.ts`. Until milestone 2 the endpoint only validates: local dev shows "sent", any deployed build answers "not active yet", and nothing is stored. Milestone 2 adds the D1 insert and fail-open email, following alter-construction `src/pages/api/estimate.ts`.
+- `src/worker.ts` subclasses `EmDashWorker` to add `Cache-Control: no-cache` on HTML and strip `Server-Timing` outside dev. Keep it a subclass so cron and cache purges keep working.
 
 ## This machine
 

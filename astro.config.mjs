@@ -86,17 +86,19 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: "Inter",
+			// Hebrew-capable fonts. Provisional until the owner picks (DESIGN.md).
+			name: "Heebo",
 			cssVariable: "--font-body",
 			weights: [400, 500, 600, 700],
+			subsets: ["hebrew", "latin"],
 			fallbacks: ["sans-serif"],
 		},
 		{
 			provider: fontProviders.google(),
-			name: "Instrument Serif",
+			name: "Frank Ruhl Libre",
 			cssVariable: "--font-display",
-			weights: [400],
-			styles: ["normal", "italic"],
+			weights: [400, 500],
+			subsets: ["hebrew", "latin"],
 			fallbacks: ["serif"],
 		},
 	],

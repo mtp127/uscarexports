@@ -85,11 +85,12 @@ Config is `cloudflare.config.ts` (the `cf` CLI), not `wrangler.jsonc`. Deploy sc
 
 | Page | URL | Purpose | Main components | Content source | Status |
 |---|---|---|---|---|---|
-| Home (landing) | `/` | Explain the service to Israeli dealers, lead to the inquiry form | Hero, how it works, what's included, FAQ, inquiry form | Owner answers (owner questions list) | Milestone 1 |
-| Inquiry sent | `/?sent=1` (state on the same page) | Confirmation in Hebrew | Form success state | | Milestone 1 |
+| Home (landing) | `/` | Explain the service to Israeli dealers, lead to the inquiry form | Hero, how it works (`#how`), FAQ (`#faq`), inquiry form (`#inquiry`) | Draft copy + owner slots until the owner answers | Built locally (milestone 1) |
+| Inquiry sent / error | `/?sent=1#inquiry`, `/?error=…#inquiry` (states on the same page) | Confirmation or error in Hebrew | Form status message | | Built locally (milestone 1) |
+| 404 | any unknown URL | Hebrew not-found page | | | Built locally |
 | Privacy / terms | `/privacy` | Required once the form stores personal data | Text | OPEN (owner: legal entity) | Milestone 2 |
 
-The template's demo `/pricing` and `/contact` pages and all Halden demo content get removed.
+The template's demo `/pricing` and `/contact` pages and all Halden demo content are removed from the seed. Draft Hebrew copy is recorded in OWNER-DECISIONS.md › Owner content as *draft, pending owner*.
 
 ### Must keep
 
@@ -102,7 +103,7 @@ The marketing template authors everything as blocks inside `pages`. Keep that. F
 
 ### Inquiry form
 
-UI in milestone 1; storage and notification in milestone 2, following alter-construction `src/pages/api/estimate.ts`: POST → origin check + honeypot → validate → insert into D1 → notify by email, fail-open.
+UI built in milestone 1 (`src/components/blocks/Inquiry.astro`, fields in `src/utils/inquiry.ts`; the endpoint validates only and stores nothing). Storage and notification in milestone 2, following alter-construction `src/pages/api/estimate.ts`: POST → origin check + honeypot → validate → insert into D1 → notify by email, fail-open.
 
 Provisional fields until the owner answers (all labels in Hebrew):
 
@@ -164,4 +165,4 @@ Notification goes to: OPEN (owner).
 - [x] Media outside the repo (no media yet)
 - [x] Generated `emdash-env.d.ts` committed
 - [x] Reviewer screen sizes known (default)
-- [ ] Day-one infrastructure in place (see `site-launch`): cache headers in `src/worker.ts`, routeRules — part of milestone 1
+- [x] Day-one infrastructure in place (see `site-launch`): `src/worker.ts` sets `Cache-Control: no-cache` on HTML and strips `Server-Timing`. No `routeRules`/edge cache yet (add public routes only when production exists; never `/api` or `/_emdash`)

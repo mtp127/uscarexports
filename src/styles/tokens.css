@@ -101,8 +101,8 @@
 		--leading-relaxed: 1.7; /* long-form */
 
 		/* Letter spacing */
-		--tracking-tight: -0.03em; /* hero headline */
-		--tracking-snug: -0.02em; /* serif headlines */
+		--tracking-tight: 0; /* Hebrew: no negative tracking */ /* hero headline */
+		--tracking-snug: 0; /* serif headlines */
 
 		/* Spacing */
 		--spacing-xs: 0.25rem;

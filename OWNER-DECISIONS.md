@@ -21,6 +21,10 @@ Rules:
 
 | ID | Topic | Text | Source |
 |---|---|---|---|
+| DRAFT_1 | Hero | "רכבים מארה״ב לסוחרי רכב בישראל." / "מחפשים דגם מסוים או כמה רכבים למגרש? ספרו לנו מה אתם צריכים ונחזור אליכם עם הצעה." | Draft by agent, 2026-12-17. Pending owner |
+| DRAFT_2 | How it works (4 steps) | שולחים פנייה → מקבלים הצעה → רכישה → שילוח לישראל (see `seed/seed.json`, block `how`). Shown with "(טיוטה, ממתין לבעלים)" | Draft by agent, 2026-12-17. Pending owner (questions 7–8) |
+| DRAFT_3 | FAQ | Five questions; every answer reads "ממתין לתשובת הבעלים." | Draft by agent, 2026-12-17. Answers: owner |
+| DRAFT_4 | Site title / wordmark | "US Car Exports" (from the proposed domain) | Placeholder. Pending owner (question 1) |
 
 ## Waiting on the owner
 
